@@ -1,0 +1,10 @@
+node_modules/
+.dart_tool/
+.packages
+build/
+android/.gradle
+**/pubspec.lock
+.env
+uploads/
+logs/
+/.vscode/
