@@ -5,7 +5,7 @@ const { ensureSheet } = require('../config/googleSheets');
 const SHEETS = [
   {
     name: 'users',
-    headers: ['id', 'phone', 'name', 'created_at'],
+    headers: ['id', 'email', 'name', 'created_at'],
   },
   {
     name: 'family_members',

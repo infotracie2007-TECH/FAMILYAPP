@@ -1,17 +1,23 @@
 const crypto = require('crypto');
 const { appendSheetRow, readSheetRows } = require('../config/googleSheets');
 
-const USER_HEADERS = ['id', 'phone', 'name', 'created_at'];
+const USER_HEADERS = ['id', 'email', 'name', 'created_at'];
 
-async function findUserByPhone(phone) {
-  const users = await readSheetRows('users');
-  return users.find((user) => user.phone === phone) || null;
+function normalizeEmail(email) {
+  return email.toLowerCase().trim();
 }
 
-async function createUser(phone) {
+async function findUserByEmail(email) {
+  const normalizedEmail = normalizeEmail(email);
+  const users = await readSheetRows('users');
+  return users.find((user) => user.email === normalizedEmail) || null;
+}
+
+async function createUser(email) {
+  const normalizedEmail = normalizeEmail(email);
   const user = {
     id: crypto.randomUUID(),
-    phone,
+    email: normalizedEmail,
     name: '',
     created_at: new Date().toISOString(),
   };
@@ -20,11 +26,11 @@ async function createUser(phone) {
   return user;
 }
 
-async function findOrCreateByPhone(phone) {
-  let user = await findUserByPhone(phone);
+async function findOrCreateByEmail(email) {
+  let user = await findUserByEmail(email);
   if (user) return user;
-  user = await createUser(phone);
+  user = await createUser(email);
   return user;
 }
 
-module.exports = { findUserByPhone, createUser, findOrCreateByPhone };
+module.exports = { findUserByEmail, createUser, findOrCreateByEmail };

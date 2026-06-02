@@ -4,9 +4,9 @@ const userRepository = require('../repositories/userRepository');
 
 async function sendOtp(req, res, next) {
   try {
-    const { phone } = req.body;
-    if (!phone) return res.status(400).json({ error: 'phone is required' });
-    const result = await authService.sendOtp(phone);
+    const { email } = req.body;
+    if (!email) return res.status(400).json({ error: 'email is required' });
+    const result = await authService.sendOtp(email);
     return res.json({ success: true, result });
   } catch (err) {
     next(err);
@@ -15,16 +15,16 @@ async function sendOtp(req, res, next) {
 
 async function verifyOtp(req, res, next) {
   try {
-    const { phone, code } = req.body;
-    if (!phone || !code) return res.status(400).json({ error: 'phone and code are required' });
+    const { email, code } = req.body;
+    if (!email || !code) return res.status(400).json({ error: 'email and code are required' });
 
-    const result = authService.verifyOtp(phone, code);
+    const result = authService.verifyOtp(email, code);
     if (!result.verified) {
       return res.status(400).json({ verified: false, reason: result.reason });
     }
 
-    const user = await userRepository.findOrCreateByPhone(phone);
-    const userPayload = { id: user.id, phone: user.phone };
+    const user = await userRepository.findOrCreateByEmail(email);
+    const userPayload = { id: user.id, email: user.email };
     const token = generateToken(userPayload);
     return res.json({ verified: true, token, user });
   } catch (err) {

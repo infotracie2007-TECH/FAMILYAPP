@@ -13,9 +13,14 @@ npm run init-db
 npm start
 ```
 
-The API starts on `http://localhost:3000` by default. Configure
-`DATABASE_URL`, `JWT_SECRET`, and optional Twilio SMS credentials in
-`backend-api/.env`.
+The API starts on `http://localhost:3000` by default. Configure `DATABASE_URL`, `JWT_SECRET`, and optional email service credentials in `backend-api/.env`.
+
+**Email OTP Setup** (optional for production email delivery):
+- Set `EMAIL_SERVICE` or `EMAIL_HOST`
+- Set `EMAIL_PORT` and `EMAIL_SECURE`
+- Set `EMAIL_USER` and `EMAIL_PASS`
+- Set `EMAIL_FROM` for the sender address
+
 
 ## Current API Surface
 
