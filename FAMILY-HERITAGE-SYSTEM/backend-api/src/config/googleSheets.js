@@ -1,6 +1,8 @@
 const { google } = require('googleapis');
 
 const SCOPES = ['https://www.googleapis.com/auth/spreadsheets'];
+let authClient;
+let sheetsClient;
 
 function getSpreadsheetId() {
   if (!process.env.GOOGLE_SHEETS_SPREADSHEET_ID) {
@@ -12,7 +14,11 @@ function getSpreadsheetId() {
 
 function getCredentials() {
   if (process.env.GOOGLE_SERVICE_ACCOUNT_JSON) {
-    return JSON.parse(process.env.GOOGLE_SERVICE_ACCOUNT_JSON);
+    try {
+      return JSON.parse(process.env.GOOGLE_SERVICE_ACCOUNT_JSON);
+    } catch (err) {
+      throw new Error(`Invalid GOOGLE_SERVICE_ACCOUNT_JSON: ${err.message}`);
+    }
   }
 
   if (!process.env.GOOGLE_SERVICE_ACCOUNT_EMAIL || !process.env.GOOGLE_PRIVATE_KEY) {
@@ -25,13 +31,22 @@ function getCredentials() {
   };
 }
 
-function getSheetsClient() {
-  const auth = new google.auth.GoogleAuth({
+function getAuth() {
+  if (authClient) return authClient;
+
+  authClient = new google.auth.GoogleAuth({
     credentials: getCredentials(),
     scopes: SCOPES,
   });
 
-  return google.sheets({ version: 'v4', auth });
+  return authClient;
+}
+
+function getSheetsClient() {
+  if (sheetsClient) return sheetsClient;
+
+  sheetsClient = google.sheets({ version: 'v4', auth: getAuth() });
+  return sheetsClient;
 }
 
 function mapRows(values = []) {
